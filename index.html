@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member Area</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --bg:#0e1424; --card:#161e33; --line:#26314d; --text:#e8ecf5; --muted:#8e9ab5;
+    --accent:#22c3a6; --accent-ink:#04231d; --danger:#ef5d6b; --warn:#f2b84b; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:460px;margin:0 auto;padding:32px 16px 48px}
+  main.wide{max-width:880px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:24px;font-weight:700;font-size:18px}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#3a7bff)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  h1{font-size:22px;margin:0 0 4px} p.sub{color:var(--muted);margin:0 0 18px}
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+  input[type=text],input[type=email],input[type=password]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1628;color:var(--text);font-size:15px}
+  input:focus{outline:2px solid var(--accent);border-color:transparent}
+  .row{display:flex;gap:10px} .row>*{flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:14px}
+  .chip input{accent-color:var(--accent)}
+  .multi{display:flex;flex-direction:column;gap:8px}
+  .multi .item{display:flex;gap:8px} .multi .item input{flex:1}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 14px;font-weight:600}
+  .btn{width:100%;background:var(--accent);color:var(--accent-ink);margin-top:20px}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .ghost{background:transparent;color:var(--accent);border:1px dashed var(--line);padding:8px 12px;font-size:13px}
+  .x{background:#22293f;color:var(--muted);padding:0 12px}
+  .link{background:none;color:var(--accent);padding:0;font-weight:600}
+  .foot{text-align:center;color:var(--muted);margin-top:16px}
+  .msg{margin-top:14px;padding:10px 12px;border-radius:10px;font-size:14px;display:none}
+  .msg.err{display:block;background:rgba(239,93,107,.12);color:#ffb3ba}
+  .msg.ok{display:block;background:rgba(34,195,166,.12);color:#9ff0df}
+  .center{text-align:center} .big{font-size:44px;margin:6px 0 10px}
+  .tg{display:inline-block;margin-top:16px;background:#2aa3e0;color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:600}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{background:#1d2640;color:var(--muted);padding:8px 12px;font-size:13px}
+  .tab.on{background:var(--accent);color:var(--accent-ink)}
+  .m{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+  .m-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .m-name{font-weight:700} .m-sub{color:var(--muted);font-size:13px;word-break:break-all}
+  .badge{font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .b-pending{background:rgba(242,184,75,.15);color:var(--warn)}
+  .b-approved{background:rgba(34,195,166,.15);color:var(--accent)}
+  .b-rejected{background:rgba(239,93,107,.15);color:var(--danger)}
+  dl{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;margin:12px 0 0;font-size:13px}
+  dt{color:var(--muted)} dd{margin:0;word-break:break-word}
+  .acts{display:flex;gap:8px;margin-top:12px}
+  .ok-b{background:var(--accent);color:var(--accent-ink);flex:1}
+  .no-b{background:rgba(239,93,107,.15);color:var(--danger);flex:1}
+  .disclaimer{color:#5f6b88;font-size:11.5px;text-align:center;margin-top:28px;line-height:1.5}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<main id="main">
+  <div class="brand"><div class="logo"></div><span id="brandName"></span></div>
+
+  <!-- LOGIN -->
+  <section id="v-login" class="hidden">
+    <div class="card">
+      <h1>Masuk</h1>
+      <p class="sub">Masuk ke area member.</p>
+      <form id="f-login" novalidate>
+        <label for="l-email">Email</label>
+        <input id="l-email" type="email" autocomplete="email" required>
+        <label for="l-pass">Password</label>
+        <input id="l-pass" type="password" autocomplete="current-password" required>
+        <button class="btn" type="submit">Masuk</button>
+        <div id="l-msg" class="msg"></div>
+      </form>
+    </div>
+    <p class="foot">Belum punya akun? <button class="link" data-go="register">Daftar</button></p>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="v-register" class="hidden">
+    <div class="card">
+      <h1>Daftar Member</h1>
+      <p class="sub">Akun aktif setelah disetujui admin.</p>
+      <form id="f-reg" novalidate>
+        <div class="row">
+          <div><label for="r-first">Nama depan</label><input id="r-first" type="text" autocomplete="given-name"></div>
+          <div><label for="r-last">Nama belakang</label><input id="r-last" type="text" autocomplete="family-name"></div>
+        </div>
+        <label for="r-user">Username (3–40 karakter)</label>
+        <input id="r-user" type="text" maxlength="40" autocomplete="username">
+        <label for="r-email">Email</label>
+        <input id="r-email" type="email" autocomplete="email">
+        <label for="r-pass">Password (min. 8 karakter)</label>
+        <input id="r-pass" type="password" autocomplete="new-password">
+        <label for="r-pass2">Konfirmasi password</label>
+        <input id="r-pass2" type="password" autocomplete="new-password">
+
+        <label>Broker (pilih minimal 1)</label>
+        <div class="chips" id="r-brokers"></div>
+
+        <label>Sosial media (minimal 1)</label>
+        <div class="multi" id="r-socials"></div>
+        <button type="button" class="ghost" data-add="r-socials">+ Tambah sosmed</button>
+
+        <label>ID MT5 (angka, minimal 1)</label>
+        <div class="multi" id="r-mt5"></div>
+        <button type="button" class="ghost" data-add="r-mt5">+ Tambah ID MT5</button>
+
+        <button class="btn" type="submit">Daftar</button>
+        <div id="r-msg" class="msg"></div>
+      </form>
+    </div>
+    <p class="foot">Sudah punya akun? <button class="link" data-go="login">Masuk</button></p>
+  </section>
+
+  <!-- PENDING -->
+  <section id="v-pending" class="hidden">
+    <div class="card center">
+      <div class="big">⏳</div>
+      <h1>Menunggu persetujuan admin</h1>
+      <p class="sub">Pendaftaran kamu sudah kami terima. Kamu bisa masuk setelah akun disetujui admin.</p>
+      <a class="tg" id="tgLink" target="_blank" rel="noopener">Hubungi admin di Telegram</a>
+    </div>
+    <p class="foot"><button class="link" data-go="login">Kembali ke halaman masuk</button></p>
+  </section>
+
+  <!-- REJECTED -->
+  <section id="v-rejected" class="hidden">
+    <div class="card center">
+      <div class="big">✋</div>
+      <h1>Pendaftaran tidak disetujui</h1>
+      <p class="sub">Silakan hubungi admin untuk informasi lebih lanjut.</p>
+      <a class="tg" id="tgLink2" target="_blank" rel="noopener">Hubungi admin di Telegram</a>
+    </div>
+    <p class="foot"><button class="link" data-go="login">Kembali ke halaman masuk</button></p>
+  </section>
+
+  <!-- DASHBOARD MEMBER -->
+  <section id="v-dash" class="hidden">
+    <div class="card">
+      <h1 id="d-hello">Halo!</h1>
+      <p class="sub">Akun kamu sudah aktif.</p>
+      <p>Isi area member bisa ditambahkan di sini.</p>
+      <button class="btn hidden" id="toAdmin">Buka panel admin</button>
+      <button class="btn" style="background:#22293f;color:var(--text)" id="logout1">Keluar</button>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="v-admin" class="hidden">
+    <div class="bar">
+      <h1 style="margin:0">Panel Admin</h1>
+      <div class="tabs">
+        <button class="tab on" data-filter="pending">Menunggu</button>
+        <button class="tab" data-filter="approved">Disetujui</button>
+        <button class="tab" data-filter="rejected">Ditolak</button>
+        <button class="tab" data-filter="all">Semua</button>
+      </div>
+    </div>
+    <div id="a-msg" class="msg"></div>
+    <div id="a-list"></div>
+    <p class="foot"><button class="link" id="toDash">← Area member</button> · <button class="link" id="logout2">Keluar</button></p>
+  </section>
+
+  <p class="disclaimer">Trading forex dan instrumen derivatif memiliki risiko tinggi dan dapat menyebabkan kerugian. Situs ini tidak memberikan nasihat investasi.</p>
+</main>
+
+<script>
+/* ====== PENGATURAN — ubah bagian ini saja ====== */
+const CONFIG = {
+  SUPABASE_URL: "https://djajdczkuribuzxsdcsa.supabase.co",
+  SUPABASE_KEY: "sb_publishable_h5Iaohe-WycPprJOVRlkkw_pDjfSLLK", // key publishable (aman di frontend)
+  BRAND: "Trading FS",
+  TELEGRAM_ADMIN: "https://t.me/username_admin",
+  BROKERS: ["Broker 1", "Broker 2", "Broker 3"]
+};
+/* =============================================== */
+
+const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+const $ = (id) => document.getElementById(id);
+const VIEWS = ["login", "register", "pending", "rejected", "dash", "admin"];
+
+function show(v) {
+  VIEWS.forEach(x => $("v-" + x).classList.toggle("hidden", x !== v));
+  $("main").classList.toggle("wide", v === "admin");
+  window.scrollTo(0, 0);
+}
+function msg(el, text, type = "err") { el.textContent = text; el.className = "msg " + type; }
+function clearMsg(el) { el.textContent = ""; el.className = "msg"; }
+function busy(form, on) { const b = form.querySelector("button[type=submit]"); b.disabled = on; }
+
+/* ---------- init UI ---------- */
+$("brandName").textContent = CONFIG.BRAND;
+document.title = CONFIG.BRAND + " — Member";
+$("tgLink").href = CONFIG.TELEGRAM_ADMIN;
+$("tgLink2").href = CONFIG.TELEGRAM_ADMIN;
+
+CONFIG.BROKERS.forEach(name => {
+  const lab = document.createElement("label");
+  lab.className = "chip";
+  const cb = document.createElement("input");
+  cb.type = "checkbox"; cb.value = name;
+  lab.append(cb, document.createTextNode(name));
+  $("r-brokers").append(lab);
+});
+
+function addField(containerId) {
+  const box = $(containerId);
+  const wrap = document.createElement("div");
+  wrap.className = "item";
+  const inp = document.createElement("input");
+  inp.type = "text";
+  if (containerId === "r-mt5") { inp.inputMode = "numeric"; inp.placeholder = "contoh: 12345678"; }
+  else { inp.placeholder = "contoh: instagram.com/namakamu"; }
+  wrap.append(inp);
+  if (box.children.length > 0) {
+    const rm = document.createElement("button");
+    rm.type = "button"; rm.className = "x"; rm.textContent = "✕";
+    rm.onclick = () => wrap.remove();
+    wrap.append(rm);
+  }
+  box.append(wrap);
+}
+addField("r-socials"); addField("r-mt5");
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => addField(b.dataset.add));
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+
+const values = (id) => [...$(id).querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean);
+
+/* ---------- REGISTER ---------- */
+$("f-reg").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const out = $("r-msg"); clearMsg(out);
+  const first = $("r-first").value.trim();
+  const last = $("r-last").value.trim();
+  const username = $("r-user").value.trim();
+  const email = $("r-email").value.trim();
+  const pass = $("r-pass").value;
+  const pass2 = $("r-pass2").value;
+  const brokers = [...$("r-brokers").querySelectorAll("input:checked")].map(i => i.value);
+  const socials = values("r-socials");
+  const mt5 = values("r-mt5");
+
+  if (!first || !last) return msg(out, "Nama depan dan belakang wajib diisi.");
+  if (!/^[A-Za-z0-9_.]{3,40}$/.test(username)) return msg(out, "Username 3–40 karakter, hanya huruf, angka, titik, atau garis bawah.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg(out, "Format email tidak valid.");
+  if (pass.length < 8) return msg(out, "Password minimal 8 karakter.");
+  if (pass !== pass2) return msg(out, "Konfirmasi password tidak sama.");
+  if (brokers.length < 1) return msg(out, "Pilih minimal 1 broker.");
+  if (socials.length < 1) return msg(out, "Isi minimal 1 sosial media.");
+  if (mt5.length < 1) return msg(out, "Isi minimal 1 ID MT5.");
+  if (mt5.some(x => !/^\d+$/.test(x))) return msg(out, "ID MT5 hanya boleh berisi angka.");
+
+  busy(e.target, true);
+  const { error } = await sb.auth.signUp({
+    email, password: pass,
+    options: { data: { first_name: first, last_name: last, username, brokers, socials, mt5_ids: mt5 } }
+  });
+  busy(e.target, false);
+
+  if (error) {
+    const m = (error.message || "").toLowerCase();
+    if (m.includes("already registered") || m.includes("already been registered")) return msg(out, "Email ini sudah terdaftar.");
+    if (m.includes("database error")) return msg(out, "Username mungkin sudah dipakai. Coba username lain.");
+    if (m.includes("password")) return msg(out, "Password ditolak: " + error.message);
+    return msg(out, "Gagal mendaftar: " + error.message);
+  }
+  await sb.auth.signOut();          // jangan langsung login, tunggu approve
+  e.target.reset();
+  $("r-socials").innerHTML = ""; $("r-mt5").innerHTML = "";
+  addField("r-socials"); addField("r-mt5");
+  show("pending");
+});
+
+/* ---------- LOGIN ---------- */
+let me = null;
+
+async function routeByProfile(user) {
+  const { data: p, error } = await sb.from("profiles").select("*").eq("id", user.id).single();
+  if (error || !p) { await sb.auth.signOut(); return { err: "Profil tidak ditemukan. Hubungi admin." }; }
+  if (p.status === "approved" || p.is_admin) {
+    me = p;
+    const nm = p.first_name || p.username || "";
+    $("d-hello").textContent = "Halo, " + nm + "!";
+    $("toAdmin").classList.toggle("hidden", !p.is_admin);
+    show("dash");
+    return {};
+  }
+  await sb.auth.signOut();
+  show(p.status === "rejected" ? "rejected" : "pending");
+  return {};
+}
+
+$("f-login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const out = $("l-msg"); clearMsg(out);
+  const email = $("l-email").value.trim();
+  const password = $("l-pass").value;
+  if (!email || !password) return msg(out, "Email dan password wajib diisi.");
+  busy(e.target, true);
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    busy(e.target, false);
+    const m = (error.message || "").toLowerCase();
+    if (m.includes("email not confirmed")) return msg(out, "Email belum dikonfirmasi. Hubungi admin.");
+    return msg(out, "Email atau password salah.");
+  }
+  const r = await routeByProfile(data.user);
+  busy(e.target, false);
+  if (r.err) msg(out, r.err);
+});
+
+async function logout() { await sb.auth.signOut(); me = null; show("login"); }
+$("logout1").onclick = logout;
+$("logout2").onclick = logout;
+
+/* ---------- ADMIN ---------- */
+let filter = "pending";
+const HIDE = ["id", "status", "is_admin", "updated_at"];
+const LABELS = { first_name: "Nama depan", last_name: "Nama belakang", username: "Username", email: "Email",
+  brokers: "Broker", broker: "Broker", socials: "Sosmed", sosmed: "Sosmed", mt5_ids: "ID MT5", mt5_id: "ID MT5", created_at: "Daftar" };
+const STATUS_TXT = { pending: "Menunggu", approved: "Disetujui", rejected: "Ditolak" };
+
+function fmt(k, v) {
+  if (v == null || v === "") return "—";
+  if (Array.isArray(v)) return v.join(", ");
+  if (k.endsWith("_at")) { const d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleString("id-ID"); }
+  if (typeof v === "object") return JSON.stringify(v);
+  return String(v);
+}
+
+async function loadAdmin() {
+  const out = $("a-msg"); clearMsg(out);
+  const list = $("a-list");
+  list.textContent = "Memuat…";
+  let q = sb.from("profiles").select("*").order("created_at", { ascending: false });
+  if (filter !== "all") q = q.eq("status", filter);
+  const { data, error } = await q;
+  list.innerHTML = "";
+  if (error) return msg(out, "Gagal memuat data: " + error.message);
+  if (!data.length) { list.innerHTML = '<p class="sub center">Tidak ada data.</p>'; return; }
+
+  data.forEach(p => {
+    const card = document.createElement("div"); card.className = "m";
+    const head = document.createElement("div"); head.className = "m-head";
+    const who = document.createElement("div");
+    const nm = document.createElement("div"); nm.className = "m-name";
+    nm.textContent = [p.first_name, p.last_name].filter(Boolean).join(" ") || p.username || "(tanpa nama)";
+    const sub = document.createElement("div"); sub.className = "m-sub";
+    sub.textContent = [p.username ? "@" + p.username : "", p.email].filter(Boolean).join(" · ");
+    who.append(nm, sub);
+    const st = p.status || "pending";
+    const badge = document.createElement("span"); badge.className = "badge b-" + st;
+    badge.textContent = (p.is_admin ? "Admin · " : "") + (STATUS_TXT[st] || st);
+    head.append(who, badge);
+
+    const dl = document.createElement("dl");
+    Object.keys(p).filter(k => !HIDE.includes(k) && !["first_name","last_name","username","email"].includes(k)).forEach(k => {
+      const dt = document.createElement("dt"); dt.textContent = LABELS[k] || k;
+      const dd = document.createElement("dd"); dd.textContent = fmt(k, p[k]);
+      dl.append(dt, dd);
+    });
+
+    const acts = document.createElement("div"); acts.className = "acts";
+    if (st !== "approved") {
+      const a = document.createElement("button"); a.className = "ok-b"; a.textContent = "Setujui";
+      a.onclick = () => setStatus(p.id, "approved", a); acts.append(a);
+    }
+    if (st !== "rejected" && !p.is_admin) {
+      const r = document.createElement("button"); r.className = "no-b"; r.textContent = "Tolak";
+      r.onclick = () => setStatus(p.id, "rejected", r); acts.append(r);
+    }
+    card.append(head, dl, acts);
+    list.append(card);
+  });
+}
+
+async function setStatus(id, status, btn) {
+  btn.disabled = true;
+  const { data, error } = await sb.from("profiles").update({ status }).eq("id", id).select("id");
+  if (error || !data || !data.length) {
+    btn.disabled = false;
+    return msg($("a-msg"), "Gagal mengubah status" + (error ? ": " + error.message : " (cek hak akses admin)."));
+  }
+  msg($("a-msg"), "Status diperbarui.", "ok");
+  loadAdmin();
+}
+
+document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-filter]").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); filter = b.dataset.filter; loadAdmin();
+});
+$("toAdmin").onclick = () => { show("admin"); loadAdmin(); };
+$("toDash").onclick = () => show("dash");
+
+/* ---------- start ---------- */
+(async () => {
+  const { data } = await sb.auth.getSession();
+  if (data.session) { const r = await routeByProfile(data.session.user); if (r.err) show("login"); }
+  else show(location.hash === "#register" ? "register" : "login");
+})();
+</script>
+</body>
+</html>
